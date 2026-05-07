@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopify Price Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="mesh"></div>
+  <header class="nav">
+    <a class="brand" href="/">Shopify<span>Scout</span></a>
+    <nav>
+      <a href="#compare">Compare</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#catalog">Catalog</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <section class="hero-copy" data-reveal>
+      <p class="eyebrow">Amazon / Flipkart / Myntra / more</p>
+      <h1>Search once. Buy from the lowest price.</h1>
+      <p class="lead">Paste or type a product name and the engine compares marketplace listings, delivery speed, rating, and savings in one clean view.</p>
+      <form class="search-card" method="post" id="compare">
+        <label for="query">Product search</label>
+        <div>
+          <input id="query" name="query" value="{{ query }}" placeholder="Try airpods, nike shoes, lipstick, galaxy s24">
+          <button>Compare prices</button>
+        </div>
+      </form>
+    </section>
+    <section class="hero-visual" data-reveal>
+      <canvas id="dealScene"></canvas>
+      <div class="deal-card">
+        <span>Best deal found</span>
+        <strong>{{ cheapest.price|money }}</strong>
+        <p>{{ cheapest.platform }} saves {{ savings|money }}</p>
+      </div>
+    </section>
+  </main>
+
+  <section class="winner" data-reveal>
+    <div>
+      <p class="eyebrow">Cheapest right now</p>
+      <h2>{{ product.name }}</h2>
+      <p>{{ cheapest.platform }} has the lowest listed price with {{ cheapest.delivery }} delivery and {{ cheapest.rating }} rating.</p>
+    </div>
+    <img src="{{ product.image }}" alt="{{ product.name }}">
+    <a class="buy" href="{{ cheapest.url }}" target="_blank" rel="noreferrer">Open {{ cheapest.platform }}</a>
+  </section>
+
+  <section class="platforms" id="platforms">
+    {% for item in listings %}
+    <article class="{% if loop.first %}best{% endif %}" data-reveal>
+      <div class="platform-head">
+        <span>{{ item.platform }}</span>
+        {% if loop.first %}<small>Lowest</small>{% endif %}
+      </div>
+      <strong>{{ item.price|money }}</strong>
+      <p>MRP {{ item.mrp|money }} / {{ item.rating }} rating / {{ item.delivery }}</p>
+      <a href="{{ item.url }}" target="_blank" rel="noreferrer">View item</a>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="insights" data-reveal>
+    <p class="eyebrow">Decision engine</p>
+    <h2>Not just price. It reads value.</h2>
+    <div class="insight-grid">
+      <article><span>01</span><h3>Price ranking</h3><p>Every listing is sorted from cheapest to highest so the best buying point is obvious.</p></article>
+      <article><span>02</span><h3>Marketplace action</h3><p>Each deal keeps a direct platform link, so the customer can continue checkout on the seller site.</p></article>
+      <article><span>03</span><h3>Smart matching</h3><p>The Python engine matches search terms across product names, categories, and tags.</p></article>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <div data-reveal>
+      <p class="eyebrow">Try these searches</p>
+      <h2>Built-in product universe</h2>
+    </div>
+    <div class="catalog-grid">
+      {% for product in products %}
+      <form method="post" data-reveal>
+        <input type="hidden" name="query" value="{{ product.name }}">
+        <button>
+          <img src="{{ product.image }}" alt="{{ product.name }}">
+          <span>{{ product.category }}</span>
+          <strong>{{ product.name }}</strong>
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
